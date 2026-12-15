@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRAVAH JNPA export digital twin</title>
+<meta name="claude:search" content="An interactive digital twin of export container flow at JNPA (Nhava Sheva), from factory and ICD through rail, CFS, parking plaza and terminal to the vessel. Users switch on disruptions and fixes, run a calibrated simulation, and see rollovers, factory-to-vessel time and export value at risk. Blue and white consulting-style dashboard with a process flow, corridor map, journey bars and ranking table.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1226);--ink:light-dark(#1A1A1A,#eef2fe);--body:light-dark(#434343,#c9d3ee);--mute:light-dark(#595959,#9aa6c6);--blue:#426EF5;--deep:light-dark(#2647E0,#7d9bff);--navy:light-dark(#002060,#b3c5fb);--lb:light-dark(#B3C5FB,#2a3d7a);--tint:light-dark(#EEF2FE,#121c3a);--line:light-dark(#C9D6FC,#2a3a6b);--panel:light-dark(#F7F9FF,#0f1830);--loss:light-dark(#C2410C,#ff8a5b);--good:light-dark(#1d7a4a,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.55 Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.pal{font-family:Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif;color:var(--ink);font-weight:400;line-height:1.1}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;padding-bottom:10px;border-bottom:4px solid var(--blue)}h2 b,h1 b{font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}section{padding:40px 0 8px}
+.src{font-size:13px;color:var(--mute);margin:10px 0 0}.lede{max-width:70ch;margin:8px 0 18px}
+.banner{margin:18px 0 0;padding:12px 18px;border-radius:8px;font-family:Palatino,"Palatino Linotype",Georgia,serif;font-size:18px;background:#2647E0;color:#fff}.banner.alt{background:var(--lb);color:var(--ink)}
+button,select,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+pre,.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--ink);font-weight:700;font-size:14px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:#426EF5;color:#fff;padding:34px 0 30px}
+.hero h1{color:#fff;font-size:clamp(30px,4.6vw,50px);margin:0;max-width:22ch}
+.hg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}@media(max-width:900px){.hg{grid-template-columns:minmax(0,1fr)}}
+.hg .kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}@media(max-width:420px){.hg .kpis{grid-template-columns:minmax(0,1fr)}}
+.hero p{max-width:72ch;margin:14px 0 0;color:#eef2fe}
+.hero .tag{font-family:Helvetica,Arial,sans-serif;font-size:15px;color:#dfe7ff;margin:0 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:24px}
+.kpi{background:#fff;color:#1A1A1A;border-radius:10px;padding:14px 16px;border-top:6px solid #002060}
+.kpi .v{font:700 clamp(26px,3vw,34px)/1.1 Helvetica,Arial,sans-serif;color:#002060}
+.kpi .l{font-size:14px;color:#434343;margin-top:4px}.kpi .d{font-size:14px;margin-top:6px;color:#595959}
+.kpi .d.up{color:#C2410C}.kpi .d.dn{color:#1d7a4a}
+.status{margin-top:14px;font-size:14px;color:#dfe7ff;min-height:1.5em}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <p class="tag">FreightFox PRAVAH · NLDSL DigiTwin Grand Challenge · Example build 1</p>
+  <div class="hg"><div>
+  <h1>JNPA export twin: <b>every hour lost before the ship has an export price</b></h1>
+  <p>A working digital twin of export container flow through Jawaharlal Nehru Port, calibrated to the Logistics Data Bank figures for June 2026. Switch on a disruption or a fix below, and the twin re-simulates about 1.7 lakh containers. It then shows the containers that miss their vessel and what that costs in export value and delayed forex.</p>
+  </div>
+  <div class="kpis" id="kpis"></div></div>
+  <div class="status" id="status" role="status">Starting the simulation…</div>
+ </div>
+</header>
+
+<style>
+.studio{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.studio{grid-template-columns:minmax(0,1fr)}}
+.ctrl{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+@media(min-width:901px){.ctrl{position:sticky;top:12px}}
+.ctrl h3{font-size:22px;margin:0 0 10px;color:var(--deep);font-weight:700}
+.ctrl h4{margin:16px 0 6px;font-size:15px;color:var(--ink)}
+.pre{display:flex;flex-wrap:wrap;gap:6px}
+.pre button{border:1px solid var(--blue);background:var(--bg);color:var(--navy);border-radius:999px;padding:8px 12px;min-height:40px;font-size:14px}
+.pre button[aria-pressed=true]{background:var(--blue);color:#fff}
+.rng{margin:10px 0}.rng label{display:flex;justify-content:space-between;font-size:14px;color:var(--ink)}.rng output{font-weight:700;color:var(--deep)}
+.rng input{width:100%;accent-color:#426EF5;height:32px}
+.tg{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14px;color:var(--ink);cursor:pointer}
+.tg input{width:20px;height:20px;accent-color:#426EF5;margin-top:1px;flex:none}.tg small{display:block;color:var(--mute);font-size:13px}
+.run{width:100%;margin-top:14px;background:#2647E0;color:#fff;border:0;border-radius:8px;padding:12px;font-weight:700;min-height:44px}
+.run:disabled{opacity:.6}
+</style>
+
+<style>
+.how{padding:36px 0 8px}
+.chain{display:flex;align-items:stretch;gap:6px;margin-top:14px}
+.cs{flex:1 1 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+.cs .ch{background:#426EF5;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:8px 10px;font:700 15px Palatino,"Palatino Linotype",Georgia,serif}
+.cs.end .ch{background:#002060}
+.cs b{display:block;padding:8px 10px 2px;color:var(--ink);font-family:Palatino,"Palatino Linotype",Georgia,serif;font-size:17px;line-height:1.2}
+.cs small{display:block;padding:0 10px 10px;font-size:14px;line-height:1.35}
+.ca{align-self:center;color:var(--deep);font-size:22px;font-weight:700;flex:none}
+.miss{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr);gap:6px;margin-top:8px}
+.miss .ok{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:14px;background:var(--bg)}
+.miss .bad{border:2px solid var(--loss);border-radius:10px;padding:10px 12px;font-size:14px;background:var(--bg)}
+.miss b{font-family:Palatino,"Palatino Linotype",Georgia,serif;font-size:16px;color:var(--ink)}
+.miss .bad b{color:var(--loss)}
+@media(max-width:900px){.chain{flex-direction:column}.ca{transform:rotate(90deg);align-self:center}.miss{grid-template-columns:minmax(0,1fr)}}
+.ico{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1.25fr) 36px minmax(0,1fr);gap:10px;align-items:center;margin-top:16px}
+.ico .col{display:grid;gap:10px}
+.ico .colh{font:700 17px Palatino,"Palatino Linotype",Georgia,serif;color:var(--deep);margin-bottom:-2px}
+.di{border:1px solid var(--line);border-left:6px solid #426EF5;border-radius:8px;padding:10px 12px;background:var(--bg);font-size:14px;line-height:1.4}
+.di.o{border-left-color:#002060}.di b{color:var(--ink)}
+.core{border:3px solid #426EF5;border-radius:10px;background:var(--tint);overflow:hidden}
+.core .bar{background:#426EF5;color:#fff;padding:8px 12px;font:700 18px Palatino,"Palatino Linotype",Georgia,serif;display:flex;gap:8px;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;line-height:1.35}
+.tile b{display:block;color:var(--deep);font-family:Palatino,"Palatino Linotype",Georgia,serif;font-size:16px;margin-bottom:2px}
+.big{color:var(--deep);font-size:34px;font-weight:700;text-align:center;line-height:1}
+@media(max-width:900px){.ico{grid-template-columns:minmax(0,1fr)}.big{transform:rotate(90deg)}}
+.outc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;padding:12px 14px;background:var(--tint);border:1px solid #426EF5;border-radius:10px}
+.outc .lb{font:700 16px Palatino,"Palatino Linotype",Georgia,serif;color:var(--ink);margin-right:6px}
+.outc span.p{background:var(--bg);border:1px solid #426EF5;color:var(--navy);border-radius:999px;padding:5px 12px;font-size:14px}
+</style>
+<section class="how" id="how"><div class="wrap">
+ <h2>How it works: <b>an export box earns forex only when it sails on time</b></h2>
+ <p class="lede">Every export container passes through seven steps run by different agencies. A delay at any step adds up. If the box reaches the terminal after the vessel cut-off, it is rolled to a later ship, so the export and the dollars it earns come later or are lost.</p>
+ <div class="chain"><div class="cs"><div class="ch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V10l5 3V10l5 3V6h3l1-3h2l1 3v15z"/><path d="M3 21h18"/></svg><span>01</span></div><b>Export cluster</b><small>Factory stuffs and seals the box</small></div><span class="ca" aria-hidden="true">→</span><div class="cs"><div class="ch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-7h10v7M7 17h10"/></svg><span>02</span></div><b>CFS or ICD</b><small>Customs clears it (Let Export Order)</small></div><span class="ca" aria-hidden="true">→</span><div class="cs"><div class="ch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="13" rx="3"/><path d="M6 11h12M9 20l-2 2M15 20l2 2M9 16v4M15 16v4"/></svg><span>03</span></div><b>Road or WDFC rail</b><small>Truck or rake to JNPA</small></div><span class="ca" aria-hidden="true">→</span><div class="cs"><div class="ch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M10 17V8h3a3 3 0 0 1 0 6h-3"/></svg><span>04</span></div><b>Parking plaza</b><small>Trucks queue for the terminal</small></div><span class="ca" aria-hidden="true">→</span><div class="cs"><div class="ch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5M20 21V5M4 8h16M4 8l4 4M12 8l4 4"/></svg><span>05</span></div><b>Terminal gate</b><small>Must enter before the vessel cut-off</small></div><span class="ca" aria-hidden="true">→</span><div class="cs"><div class="ch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l2 5h14l2-5z"/><path d="M6 15V9h12v6M10 9V5h4v4"/></svg><span>06</span></div><b>Vessel sails</b><small>Box leaves India on time</small></div><span class="ca" aria-hidden="true">→</span><div class="cs end"><div class="ch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 7h8M8 10h8M10 7c4 0 4 6 0 6l5 5"/></svg><span>07</span></div><b>Forex realised</b><small>Buyer pays, dollars come home</small></div></div>
+
+ <style>
+ .live{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px}
+ .lhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+ .lhead .pal{font-size:19px;font-weight:700;color:var(--deep);display:flex;align-items:center;gap:8px}
+ .dot{width:10px;height:10px;border-radius:50%;background:#1d9a5b;display:inline-block;animation:pulse 1.6s infinite}
+ @keyframes pulse{50%{opacity:.25}}
+ .lctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+ .lctl select{font-size:16px;padding:8px 10px;border:1px solid #426EF5;border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+ .lctl button{border:1px solid #426EF5;background:var(--bg);color:var(--navy);border-radius:8px;padding:8px 14px;min-height:44px}
+ .lstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin:10px 0 4px}
+ .lstats div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+ .lstats b{display:block;font:700 20px/1.2 Helvetica,Arial,sans-serif;color:var(--ink)}
+ .lstats .r b{color:var(--loss)}
+ #liveCv{width:100%;height:250px;display:block}
+ .lkey{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}.lkey i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+ </style>
+ <div class="live" id="live">
+  <div class="lhead"><div class="pal"><span class="dot" aria-hidden="true"></span>Live flow: <span id="liveName">Baseline June 2026</span></div>
+   <div class="lctl"><label for="liveSel" class="src" style="margin:0">Scenario</label><select id="liveSel"></select><button type="button" id="livePause">Pause</button></div></div>
+  <div class="lstats"><div><b id="ls1">0</b>boxes sailed on their booked ship</div><div class="r"><b id="ls2">0</b>boxes rolled to a later ship</div><div><b id="ls3">$0</b>forex realised on time</div><div class="r"><b id="ls4">$0</b>forex delayed by rollovers</div></div>
+  <canvas id="liveCv" role="img" aria-label="Animated dots showing export containers moving from clusters through CFS or ICD, road or rail, the parking plaza and terminal gate to the vessel, with rolled boxes shown in orange"></canvas>
+  <div class="lkey"><span><i style="background:#426EF5"></i>Truck box</span><span><i style="background:#002060;outline:1px solid var(--line)"></i>Rail box</span><span><i style="background:var(--loss)"></i>Rolled box, waiting for a later ship</span><span id="liveScale">Each dot is about 400 boxes. 1 second is about 16 hours.</span></div>
+ </div>
+ <div class="miss">
+  <div class="ok"><b>On time:</b> the box sails on its booked vessel, the export is shipped and the buyer's payment follows on schedule.</div>
+  <div class="bad"><b>Misses cut-off at step 05:</b> the box is rolled to the next vessel, days later. Forex is delayed, charges pile up, and repeat delays push buyers to faster suppliers.</div>
+ </div>
+
+ <h3 class="pal" style="font-size:22px;margin:30px 0 0;color:var(--deep);font-weight:700">What the twin does with open data</h3>
+ <div class="ico">
+  <div class="col"><div class="colh">Data in</div>
+   <div class="di"><b>Container movement:</b> LDB dwell and transit, ULIP event formats, ICEGATE node codes</div>
+   <div class="di"><b>Corridors and ships:</b> WDFC (DFCCIL), FASTag (IHMCL), daily vessel data (IPA)</div>
+   <div class="di"><b>Trade and demand:</b> e-way bills (GST), exports by commodity (data.gov.in), SEZ and MSME clusters</div>
+  </div>
+  <div class="big" aria-hidden="true">→</div>
+  <div class="core"><div class="bar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>PRAVAH digital twin</div>
+   <div class="tiles">
+    <div class="tile"><b>1. Mirror</b>Rebuild today's JNPA flow, tuned to LDB June 2026</div>
+    <div class="tile"><b>2. Simulate</b>Move every box hour by hour against vessel cut-offs</div>
+    <div class="tile"><b>3. Stress test</b>Peak season, rake shortage, vessel bunching, highway delay</div>
+    <div class="tile"><b>4. Price it</b>Turn lost hours into delayed forex and exports at risk</div>
+   </div></div>
+  <div class="big" aria-hidden="true">→</div>
+  <div class="col"><div class="colh">Outcomes out</div>
+   <div class="di o"><b>Where time is lost:</b> hours at each node and each cluster, against the LDB values</div>
+   <div class="di o"><b>Which fix first:</b> Drop and Hook, rake planning, gate slots and pre-arrival customs, ranked by value</div>
+   <div class="di o"><b>What it is worth:</b> rollovers avoided, forex brought forward, exports protected each year</div>
+  </div>
+ </div>
+ <div class="outc"><span class="lb">What build 1 already shows (model estimates):</span><span class="p">About 16% of rail boxes miss their ship, against under 1% of truck boxes</span><span class="p">A 15% peak raises rollovers from 3.4% to 11.3%</span><span class="p">The four-fix package brings peak rollovers back to about 2.5%</span><span class="p">Direct port delivery alone overloads the parking plaza</span></div>
+ <div class="banner">Expected outcome: a ranked, priced list of fixes that moves more export boxes onto their booked ship, so India earns its forex sooner and loses fewer orders.</div>
+</div></section>
+
+<section id="studio"><div class="wrap">
+ <h2>Scenario studio: <b>break the chain, then fix it</b></h2>
+ <p class="lede">Each run compares your scenario with the calibrated baseline. Both use the same container demand, so any difference comes only from the change you made.</p>
+ <div class="studio">
+  <form class="ctrl" id="ctrl">
+   <h3>Scenario</h3>
+   <div class="pre" id="presets"></div>
+   <h4>Disruptions</h4>
+   <div class="rng"><label for="volMult">Export volume <output id="o_volMult"></output></label><input type="range" id="volMult" min="0.9" max="1.3" step="0.05" value="1"></div>
+   <div class="rng"><label for="rakeSupply">Rake supply vs need <output id="o_rakeSupply"></output></label><input type="range" id="rakeSupply" min="0.7" max="1.1" step="0.05" value="1"></div>
+   <div class="rng"><label for="roadMult">Highway travel time <output id="o_roadMult"></output></label><input type="range" id="roadMult" min="1" max="1.6" step="0.1" value="1"></div>
+   <div class="rng"><label for="rmsShare">Shipping Bills sent for examination <output id="o_rmsShare"></output></label><input type="range" id="rmsShare" min="0.05" max="0.3" step="0.05" value="0.1"></div>
+   <label class="tg"><input type="checkbox" id="bunch"><span>Vessel bunching<small>Six sailings from days 13 and 15 arrive together on day 14</small></span></label>
+   <h4>Fixes to test</h4>
+   <label class="tg"><input type="checkbox" id="dropHook"><span>Drop and Hook with RFID e-seals<small>Sealed boxes (45%) skip the parking plaza queue</small></span></label>
+   <label class="tg"><input type="checkbox" id="rakePlan"><span>Cut-off aware rake planning<small>Rakes loaded by earliest sailing, with better WDFC paths</small></span></label>
+   <label class="tg"><input type="checkbox" id="gateSlots"><span>Gate appointment slots<small>Truck arrivals spread across the day, with 10% more gate throughput</small></span></label>
+   <label class="tg"><input type="checkbox" id="preLEO"><span>Pre-arrival customs (LEO)<small>Let Export Order processed before the box arrives</small></span></label>
+   <label class="tg"><input type="checkbox" id="dpd"><span>Push direct port delivery<small>Factory-stuffed share rises from 40% to 55%</small></span></label>
+   <button class="run" id="runBtn" type="submit">Run scenario</button>
+  </form>
+  <div id="results"></div>
+ </div>
+</div></section>
+
+<style>
+.flow{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:6px}
+.lane{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--panel)}
+.lane>.pal{font-size:20px;color:var(--deep);font-weight:700;margin:0 0 10px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.st{flex:1 1 120px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column}
+.st .h{background:#426EF5;color:#fff;padding:6px 10px;font-family:Palatino,"Palatino Linotype",Georgia,serif;font-weight:700;font-size:15px}
+.st.end .h{background:#002060}
+.st .b{padding:8px 10px;font-size:14px}.st .big{font:700 22px/1.1 Helvetica,Arial,sans-serif;color:var(--ink)}
+.st .ref{color:var(--mute);font-size:13px}.st .chg{font-size:13px;font-weight:700}
+.st.hot{border:2px solid var(--loss)}.st.cool{border:2px solid var(--good)}
+.arr{align-self:center;color:var(--deep);font-size:22px;flex:none}
+@media(max-width:700px){.arr{display:none}}
+.chg.up{color:var(--loss)}.chg.dn{color:var(--good)}
+</style>
+<section id="flow"><div class="wrap">
+ <h2>Process flow: <b>where an export box spends its hours</b></h2>
+ <p class="lede">Average hours at each node for the current scenario. The grey line under each number is the LDB June 2026 value for JNPA. A red border means the node got worse than the baseline, and a green border means it improved.</p>
+ <div class="flow" id="flowBox"></div>
+ <p class="src">Source for the reference values: NICDC Logistics Data Services, LDB Analytics Report JNPA, June 2026 (port dwell, CFS/ICD dwell, transit, parking plaza). The twin values are simulated.</p>
+ <div class="banner">Rail boxes wait longest. That is now a planning and handling problem, not a track problem, because the WDFC is open to JNPT.</div>
+</div></section>
+
+<style>
+.jb{margin-top:8px}.jrow{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 64px;gap:10px;align-items:center;margin:8px 0}
+.jrow .lab{font-size:14px;color:var(--ink)}.jrow .tot{font-weight:700;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:2px;height:28px}.bar span{height:100%;display:block}.bar span:first-child{border-radius:4px 0 0 4px}.bar span:last-child{border-radius:0 4px 4px 0}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:6px 0 4px}.leg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+@media(max-width:600px){.jrow{grid-template-columns:minmax(0,1fr) 56px}.jrow .lab{grid-column:1/-1}}
+#tip{position:fixed;pointer-events:none;background:#002060;color:#fff;padding:6px 10px;border-radius:6px;font-size:13px;z-index:9;display:none;max-width:260px}
+</style>
+<section id="journey"><div class="wrap">
+ <h2>Factory to vessel: <b>the journey in days, baseline against scenario</b></h2>
+ <p class="lede">Each bar shows the average journey for one route, from cargo ready to the vessel sailing. The orange part is extra waiting after a box missed its vessel cut-off and was rolled to a later ship.</p>
+ <div class="leg" id="jleg"></div>
+ <div class="jb" id="jbars"></div>
+ <div class="banner alt">The planned wait for a vessel window is normal. Rollover days are pure loss, and the twin separates the two.</div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.card h3{margin:0 0 4px;font-size:20px;color:var(--deep);font-weight:700}.card p{margin:0 0 10px;font-size:14px}
+.cols{display:flex;align-items:flex-end;gap:3px;height:180px;border-bottom:1px solid var(--line);padding-top:10px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+.cols b{display:block;background:#426EF5;border-radius:4px 4px 0 0}.cols b.base{position:absolute;left:0;right:0;background:none;border-top:2px dashed var(--navy);border-radius:0}
+.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+</style>
+<section id="pulse"><div class="wrap">
+ <h2>Congestion pulse: <b>when and where the queue builds</b></h2>
+ <div class="two">
+  <div class="card"><h3>Containers rolled per day</h3><p>Solid bars show the scenario. The dashed line marks the baseline for the same day.</p><div class="cols" id="cRoll"></div><div class="ax" id="cRollAx"></div></div>
+  <div class="card"><h3>Parking plaza queue by hour of day</h3><p>The average number of trucks waiting at the CPP. Night arrivals pile up after city entry opens.</p><div class="cols" id="cCpp"></div><div class="ax"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div></div>
+ </div>
+</div></section>
+
+<style>
+.map{width:100%;height:auto;display:block;max-height:640px}
+.map text{font:13px Helvetica,Arial,sans-serif;fill:var(--ink)}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="atlas"><div class="wrap">
+ <h2>Corridor atlas: <b>which hinterland loses the most</b></h2>
+ <p class="lede">The 11 export clusters that feed JNPA, sized by export share. Colour shows the share of boxes rolled in the current scenario. The blue line is the Western Dedicated Freight Corridor (WDFC), Dadri to JNPT.</p>
+ <div class="mapgrid">
+  <svg class="map" id="map" viewBox="0 0 600 640" role="img" aria-label="Schematic map of western and northern India showing export clusters feeding JNPA and the WDFC rail line"></svg>
+  <div class="scroll"><table class="stack" id="orgTable"></table></div>
+ </div>
+ <p class="src">Positions are approximate. Cluster shares and rail shares are model assumptions, set to reproduce the LDB JNPA mode split (about 82% truck, 18% train). In a live build, PM GatiShakti and LGD layers would replace them.</p>
+</div></section>
+
+<style>
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:10px 0 16px}
+.inputs label{font-size:14px;color:var(--ink);display:block}
+.inputs input{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+.tdci{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.tb{border:1px solid var(--line);border-left:6px solid #426EF5;border-radius:8px;padding:14px;background:var(--panel)}
+.tb.l2{border-left-color:#002060}.tb.l3{border-left-color:var(--loss)}
+.tb .k{font-family:Palatino,"Palatino Linotype",Georgia,serif;font-weight:700;color:var(--deep);font-size:18px}
+.tb .v{font:700 28px/1.15 Helvetica,Arial,sans-serif;color:var(--ink);margin:6px 0}.tb .s{font-size:14px}
+</style>
+<section id="value"><div class="wrap">
+ <h2>Trade Delay Cost Index: <b>from hours to dollars, in three honest parts</b></h2>
+ <p class="lede">A rolled box is still exported, just later. So delay shows up in three separate ways: forex arrives later, some exports are lost for good, and exporters pay friction costs. All values are per year at full JNPA export volume.</p>
+ <div class="tdci" id="tdci"></div>
+ <h3 class="pal" style="font-size:20px;margin:22px 0 4px;color:var(--deep);font-weight:700">Assumptions you can edit</h3>
+ <p class="src" style="margin-top:0">Illustrative values, marked for replacement with port-wise and commodity-wise FOB values from data.gov.in and DGCI&amp;S.</p>
+ <div class="inputs" id="assume"></div>
+ <div class="scroll"><table class="stack" id="comTable"></table></div>
+ <p class="src">Lost-trade elasticity: Djankov, Freund and Pham, "Trading on Time" (World Bank, Review of Economics and Statistics 2010), which found that each extra day before shipping reduces trade by more than 1%. Benchmark journey time uses the NTFAP 2024-27 target of 24 hours for sea export release, plus 48 hours of port buffer. Context: India's merchandise trade deficit was USD 39.88 bn in October 2026 (Ministry of Commerce data).</p>
+ <div class="banner">This turns node-level delay into a number a Commerce Ministry reviewer can rank and act on.</div>
+</div></section>
+
+<style>
+.rank .barc{height:18px;background:#426EF5;border-radius:0 4px 4px 0;min-width:2px}
+.rank .neg{background:var(--loss)}
+.rbtn{background:#002060;color:#fff;border:0;border-radius:8px;padding:12px 18px;font-weight:700;min-height:44px}
+.pill{display:inline-block;border:1px solid var(--blue);color:var(--navy);border-radius:999px;padding:2px 10px;font-size:13px;margin:2px 4px 2px 0;background:var(--bg)}
+</style>
+<section id="rank"><div class="wrap">
+ <h2>Debottleneck ranking: <b>which fix buys back the most exports</b></h2>
+ <p class="lede">The twin tests each fix on its own against the disruptions you have set in the studio, then ranks the fixes by export value recovered. A negative value means the fix makes things worse on its own.</p>
+ <button class="rbtn" id="rankBtn" type="button">Rank all fixes for the current disruptions</button>
+ <div class="scroll rank" style="margin-top:14px"><table id="rankTable"></table></div>
+ <div class="banner alt" id="rankNote">Run the ranking to see the order.</div>
+</div></section>
+
+<style>
+.ds td:first-child{font-weight:700;color:var(--ink)}
+.copyrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.copy{border:1px solid var(--blue);background:var(--bg);color:var(--navy);border-radius:8px;padding:8px 14px;min-height:44px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:13px;line-height:1.45;max-height:420px;color:var(--ink)}
+</style>
+<section id="data"><div class="wrap">
+ <h2>Data and APIs: <b>21 open government sources, one join key</b></h2>
+ <p class="lede">The twin joins its sources on LGD codes (state, district) and ICEGATE location codes (port, ICD, CFS). That shared key lets the same model move from JNPA to Mundra, Chennai or Kolkata by changing a configuration, not the code.</p>
+ <div class="scroll"><table class="stack ds" id="dsTable"></table></div>
+ <div class="copyrow"><h3 class="pal" style="font-size:20px;margin:0;color:var(--deep);font-weight:700">Sample event feed from this run (ULIP-style)</h3><button class="copy" id="copyBtn" type="button">Copy JSON</button></div>
+ <p class="src">Synthetic events for two containers from the current run, laid out like ULIP and LDB milestone records. The field names are indicative and will be matched to the ULIP API specification after registration. Container and vehicle numbers are synthetic.</p>
+ <pre id="feed"></pre>
+</div></section>
+
+<style>
+.meth{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.meth div{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--panel);font-size:15px}
+.meth b{color:var(--deep);font-family:Palatino,"Palatino Linotype",Georgia,serif;font-size:17px}
+footer{margin-top:40px;background:#2647E0;color:#fff;padding:18px 0;font-family:Palatino,"Palatino Linotype",Georgia,serif}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+<section id="method"><div class="wrap">
+ <h2>Method and limits: <b>what is real, what is modelled</b></h2>
+ <div class="meth">
+  <div><b>Engine.</b> An hourly discrete-event simulation of every export box over 28 days. The first 7 days are warm-up, and days 7 to 21 are measured. Demand is about 6,200 boxes a day, matching JNPA's June 2026 export box count. Vessels come from 42 weekly services. Capacity limits apply at the CFS, CPP, terminal gate, ICD rakes, port rail sidings and quay.</div>
+  <div><b>Calibration.</b> Node times are tuned so the baseline reproduces the June 2026 LDB values for JNPA. The table in the studio shows the match. CPP waiting and ICD dwell run a little below the LDB figures, and the next build will close that gap.</div>
+  <div><b>Synthetic, by design.</b> Container-level events are generated, not observed. Cluster shares, commodity mix, FOB values, rollover rules and fix effects are stated assumptions. Live LDB, FOIS, ICEGATE, PCS and FASTag feeds through ULIP would replace them.</div>
+  <div><b>Economics.</b> Forex delay counts only the extra days of rolled boxes. Lost trade applies the World Bank elasticity to days above a benchmark journey. These are indicative estimates for ranking fixes, not official trade statistics.</div>
+ </div>
+</div></section>
+<footer><div class="wrap"><span>PRAVAH · Port, Rail And Value-chain Analytics Hub · FreightFox</span><span>Example build 1 · December 2026</span></div></footer>
+<div id="tip"></div>
+
+<script type="text/plain" id="simsrc">
+// PRAVAH flow simulator core. Hourly calendar simulation of JNPA export containers.
+function pravahSim(opt){
+  const o=Object.assign({
+    seed:7, days:28, measFrom:7, measTo:21, dailyBoxes:6200, volMult:1,
+    rakeSupply:1.0, roadMult:1, rmsShare:0.10, bunch:false,
+    dropHook:false, rakePlan:false, gateSlots:false, preLEO:false, dpd:false
+  },opt);
+  // RNG
+  const mk=seed=>{let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}};
+  const Rg=mk(o.seed),Rp=mk(o.seed*31+5),Rr=mk(o.seed*97+11);let R=Rg;
+  const norm=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185307*v)};
+  const logn=(m,cv)=>{const sg=Math.sqrt(Math.log(1+cv*cv));return m*Math.exp(sg*norm()-sg*sg/2)};
+  const pois=l=>{let L=Math.exp(-l),k=0,p=1;do{k++;p*=R()}while(p>L);return k-1};
+  const pick=w=>{let r=R()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i}return w.length-1};
+
+  const O=PRAVAH_ORIGINS, C=PRAVAH_COMMODITIES;
+  const H=(o.days+30)*24;
+  // Vessels: 42 weekly services, 6 sailings a day on average
+  const svc=[];for(let i=0;i<42;i++)svc.push({off:Math.floor(i*168/42+R()*3)});
+  const ves=[];for(const [i,v] of svc.entries())for(let t=v.off;t<H+400;t+=168)ves.push({id:ves.length,svc:i,etd:t,load:[]});
+  ves.sort((a,b)=>a.etd-b.etd);
+  const CUT=20, GATEOPEN=112;
+  const nextVes=(svcId,after)=>{for(const v of ves)if(v.svc===svcId&&v.etd>=after)return v;return null};
+  const anyVes=(after)=>{for(const v of ves)if(v.etd>=after)return v;return null};
+
+  // capacities (boxes per hour) sized on baseline volume
+  const base=o.dailyBoxes, vol=base*o.volMult;
+  const capCPP=base*0.33/24*0.98*(o.gateSlots?1.1:1);
+  const capGate=base*0.82/24*1.30*(o.gateSlots?1.1:1);
+  const capCFS=base*0.82*0.6/24*1.25;
+  const capLoad=base*1.22; // per day quay loading
+  const RAKE=90;
+  const capRailYard=base*0.2/RAKE*1.06; // rakes per day the port rail sidings can work
+
+  const cal=Array.from({length:H+800},()=>[]);
+  const at=(h,c,st)=>{h=Math.max(0,Math.ceil(h));if(h<cal.length){c.st=st;cal[h].push(c)}};
+  const cppQ=[],gateQ=[],cfsQ=[],yardQ=[];
+  const icdQ=O.map(()=>[]);
+  const boxes=[];
+  // truck dispatch hour profile: evening and night heavy
+  const hp=[3,3,3,2,2,2,3,4,5,5,5,5,5,5,5,6,7,8,8,8,7,6,5,4];
+  // CPP arrivals peak at night when city truck entry opens
+  const hpA=[8,8,7,6,5,4,3,2,2,2,2,2,2,2,2,3,3,4,5,6,8,9,9,9];
+
+  for(let d=0;d<o.days;d++){
+    const n=Math.round(vol*(0.92+0.16*R()));
+    for(let k=0;k<n;k++){
+      const oi=pick(O.map(x=>x.share)), org=O[oi];
+      const ci=pick(org.mix), com=C[ci];
+      const rail=R()<org.rail;
+      const u1=R();const path=rail?'rail':(u1<(o.dpd?0.55:0.4)?'direct':'cfs');
+      const rel=d*24+pick(hp)+R();
+      const c={id:boxes.length,oi,ci,path,rel,fob:com.fob*(0.8+0.4*R()),seal:R()<0.45,t:{}};
+      // booking: exporter targets a sailing allowing a planned lead time
+      const lead=(rail?(org.railKm/40+190-(o.rakePlan?24:0)):(org.roadKm/32+76));
+      c.svc=Math.floor(R()*svc.length);
+      let v=nextVes(c.svc,rel+lead);c.booked=v;c.ves=v;
+      boxes.push(c);
+      // customs LEO time
+      const leo=()=>{let t=logn(o.preLEO?3:8,0.7);const u=R(),x=logn(30,0.5);if(u<o.rmsShare*(o.preLEO?0.6:1))t+=x;return t};
+      c.leo=leo();
+      if(rail){
+        const tr=logn(5,0.5);c.t.road=tr;
+        at(rel+tr+c.leo+logn(72,0.6),c,'icdQ');c.icdIn=rel+tr;
+      }else{
+        const trPlan=org.roadKm/(org.roadKm<80?18:30)+3;const tr=org.roadKm/(org.roadKm<80?18:30)*logn(1,0.25)*o.roadMult+logn(3,0.6)*o.roadMult;
+        c.t.road=tr;
+        if(path==='cfs'){c.cfsIn=rel+tr;at(rel+tr+c.leo,c,'cfsReady')}
+        else{ // factory-stuffed: truck dispatched to reach port inside the gate window
+          const open=c.ves.etd-GATEOPEN;
+          let arr=open+R()*72-10;const ph=pick(hpA),pf=Math.floor(R()*24);arr=Math.floor(arr/24)*24+(o.gateSlots?pf:ph)+R();const disp=Math.max(rel+c.leo,arr-trPlan);
+          c.disp=disp;c.t.factoryHold=disp-rel;
+          at(disp+tr,c,'cppArr');
+        }
+      }
+    }
+  }
+  R=Rp;
+  if(o.bunch){ // six sailings due on days 13 and 15 slip into day 14 (vessel bunching)
+    const Rb=mk(o.seed*7+3),d14=14*24;let moved=0;for(const v of ves){if(moved>=6)break;const dd=Math.floor(v.etd/24);if(dd===13||dd===15){v.etd=d14+6+Math.floor(Rb()*16);moved++}}
+    ves.sort((a,b)=>a.etd-b.etd);
+  }
+  // rakes per day per origin
+  const railDemand=O.map(x=>vol*x.share*x.rail);
+  const rakeLam=O.map((x,i)=>vol*x.share*x.rail/RAKE*1.008*o.rakeSupply);
+  // pre-load ICD backlog so the system starts warm
+  const railYardQ=[];let railYardRakes=0;
+  const loadVessel=(c,h)=>{c.ves.load.push(c)};
+  const cppTrace=[],icdTrace=[];
+  for(let h=0;h<H;h++){
+    if(h<o.days*24+72){cppTrace.push(cppQ.length);if(h%24===0)icdTrace.push(icdQ.reduce((a,q)=>a+q.length,0)+railYardQ.length)}
+    // arrivals
+    for(const c of cal[h]){
+      switch(c.st){
+        case 'icdQ': icdQ[c.oi].push(c);break;
+        case 'cfsReady': {const open=c.ves.etd-GATEOPEN+R()*60;at(Math.max(h,open),c,'cfsOut');break}
+        case 'cfsOut': cfsQ.push(c);break;
+        case 'cppArr': c.cppIn=h;cppQ.push(c);break;
+        case 'gateArr': gateQ.push(c);break;
+        case 'railArr': railYardQ.push(c);break;
+        case 'yard': c.gateIn=h;
+          if(h>c.ves.etd-CUT){ // missed cut-off: roll
+            c.rolled=true;const nv=R()<0.6?anyVes(h+CUT+12):nextVes(c.svc,h+CUT);c.ves=nv;}
+          if(c.ves)loadVessel(c,h);break;
+      }
+    }
+    // CFS handling
+    let k=capCFS*(1+0.3*Math.sin(h/24*6.28));while(k-->0&&cfsQ.length){const c=cfsQ.shift();c.cfsOut=h;c.t.cfs=h-c.cfsIn;at(h+logn(3.2,0.5)*o.roadMult,c,'gateArr')}
+    // CPP
+    k=capCPP;const dh=o.dropHook;
+    if(dh){for(let i=cppQ.length-1;i>=0;i--){const c=cppQ[i];if(c.seal){cppQ.splice(i,1);c.t.cpp=0.4;c.cppOut=h+0.4;at(h+1.2,c,'gateArr')}}}
+    while(k-->0&&cppQ.length){const c=cppQ.shift();c.t.cpp=h-c.cppIn+1.4;c.cppOut=h+1.4;at(h+1.4+logn(1.3,0.4),c,'gateArr')}
+    // terminal gate
+    k=capGate;while(k-->0&&gateQ.length){const c=gateQ.shift();if(c.cppOut!=null)c.t.cppTerm=h+0.5-c.cppOut;at(h+0.5,c,'yard')}
+    // rakes at ICDs (once a day at 06:00 plus random)
+    if(h%24===6){
+      R=Rr;
+      for(let i=0;i<O.length;i++){
+        const nr=Math.floor(rakeLam[i]+R());
+        for(let r=0;r<nr;r++){
+          const q=icdQ[i];if(!q.length)break;
+          let take;
+          if(o.rakePlan){q.sort((a,b)=>a.ves.etd-b.ves.etd)} // cut-off aware: earliest sailing first
+          take=q.splice(0,RAKE);
+          const run=O[i].railKm/(o.rakePlan?38:34)*logn(1,0.2)+logn(o.rakePlan?36:56,0.7);
+          for(const c of take){c.icdOut=h;c.t.icd=h-c.icdIn;c.railDep=h;at(h+run,c,'railArr')}
+        }
+      }
+      R=Rp;
+    }
+    // port rail sidings work rakes-equivalent per day
+    if(railYardQ.length){let kk=capRailYard*RAKE/24*(o.rakePlan?1.1:1);while(kk-->0&&railYardQ.length){const c=railYardQ.shift();c.t.rail=h-c.railDep;at(h+1,c,'yard')}}
+    // vessel departures: load with quay capacity per day
+    if(h%24===0){
+      const day=ves.filter(v=>v.etd>=h&&v.etd<h+24);
+      let cap=capLoad;const all=[];for(const v of day)for(const c of v.load)all.push(c);
+      all.sort((a,b)=>a.gateIn-b.gateIn);
+      for(const c of all){
+        if(cap-->0){c.sail=c.ves.etd;}
+        else{c.rolled=true;c.short=true;const nv=anyVes(c.ves.etd+24);c.ves=nv;nv.load.push(c)}
+      }
+      for(const v of day)v.load=v.load.filter(c=>c.ves===v);
+    }
+  }
+  // measure
+  const M=boxes.filter(c=>c.rel>=o.measFrom*24&&c.rel<o.measTo*24&&c.sail!=null);
+  return {boxes:M,all:boxes,o,ves,cppTrace,icdTrace};
+}
+const PRAVAH_COMMODITIES=[
+  {k:'Engineering and auto parts',fob:42000,ts:false},
+  {k:'Textiles and apparel',fob:38000,ts:true},
+  {k:'Pharma and chemicals',fob:85000,ts:true},
+  {k:'Fresh produce (reefer)',fob:30000,ts:true},
+  {k:'Plastics, polymers and general',fob:24000,ts:false}];
+const PRAVAH_ORIGINS=[
+  {k:'NCR (ICD Dadri, Tughlakabad)',share:.12,rail:.75,roadKm:1400,railKm:1480,x:77.4,y:28.5,mix:[4,2,2,0,2]},
+  {k:'Punjab (ICD Ludhiana)',share:.05,rail:.8,roadKm:1650,railKm:1700,x:75.85,y:30.9,mix:[4,4,1,0,1]},
+  {k:'Gujarat (ICD Khodiyar, Sanand)',share:.08,rail:.3,roadKm:540,railKm:520,x:72.55,y:23.1,mix:[3,2,3,0,2]},
+  {k:'MP (Pithampur, Indore)',share:.05,rail:.5,roadKm:590,railKm:640,x:75.65,y:22.6,mix:[2,1,5,1,1]},
+  {k:'Vidarbha (Nagpur MMLP)',share:.04,rail:.3,roadKm:830,railKm:840,x:79.1,y:21.15,mix:[3,2,1,2,2]},
+  {k:'Pune, Chakan',share:.20,rail:0,roadKm:150,railKm:0,x:73.86,y:18.75,mix:[6,1,2,0,1]},
+  {k:'Nashik',share:.08,rail:0,roadKm:190,railKm:0,x:73.79,y:20.0,mix:[3,0,1,5,1]},
+  {k:'Shendra Bidkin (AURIC)',share:.07,rail:.1,roadKm:340,railKm:380,x:75.4,y:19.85,mix:[6,1,2,0,1]},
+  {k:'Bhiwandi, Thane',share:.13,rail:0,roadKm:60,railKm:0,x:73.06,y:19.3,mix:[1,5,1,0,3]},
+  {k:'Ichalkaranji, Kolhapur',share:.06,rail:0,roadKm:400,railKm:0,x:74.46,y:16.69,mix:[1,7,0,1,1]},
+  {k:'Navi Mumbai, Taloja, Raigad',share:.12,rail:0,roadKm:35,railKm:0,x:73.15,y:19.05,mix:[2,1,5,0,2]}];
+function pravahSummary(r){
+  const B=r.boxes,O=PRAVAH_ORIGINS,C=PRAVAH_COMMODITIES,o=r.o;
+  const P={cfs:{n:0,seg:[0,0,0,0,0]},direct:{n:0,seg:[0,0,0,0,0]},rail:{n:0,seg:[0,0,0,0,0]}};
+  const com=C.map(()=>({n:0,fob:0,rn:0,rfob:0,rfobd:0,xfob:0}));
+  const org=O.map(()=>({n:0,rn:0,f2v:0}));
+  const days={};let rolled=0,short=0,f2v=0,exc=0,fob=0;
+  const k={tp:[],rp:[],cfs:[],icd:[],ir:[],cpp:[],ct:[]};
+  const S=[];
+  for(const c of B){
+    const roll=c.rolled?Math.max(0,Math.min(c.sail-c.booked.etd,c.sail-c.gateIn)):0;
+    const port=c.sail-c.gateIn-roll;let seg;
+    if(c.path==='rail')seg=[c.icdIn-c.rel,c.icdOut-c.icdIn,c.gateIn-c.icdOut,port,roll];
+    else if(c.path==='cfs')seg=[c.cfsIn-c.rel,c.cfsOut-c.cfsIn,c.gateIn-c.cfsOut,port,roll];
+    else seg=[c.cppIn-c.rel,c.cppOut-c.cppIn,c.gateIn-c.cppOut,port,roll];
+    const p=P[c.path];p.n++;if(c.rolled)p.rn=(p.rn||0)+1;seg.forEach((v,i)=>p.seg[i]+=v);
+    const t=c.sail-c.rel;f2v+=t;
+    const g=O[c.oi];
+    const bench=c.path==='rail'?(5+24+24+g.railKm/40+48):(g.roadKm/(g.roadKm<80?18:30)+3+24+48+(c.path==='cfs'?12:0));
+    const ex=Math.max(0,t-bench)/24;exc+=ex;
+    const m=com[c.ci];m.n++;m.fob+=c.fob;m.xfob+=c.fob*ex;fob+=c.fob;
+    const q=org[c.oi];q.n++;q.f2v+=t;
+    if(c.rolled){rolled++;if(c.short)short++;m.rn++;m.rfob+=c.fob;m.rfobd+=c.fob*roll/24;q.rn++;const d=Math.floor(c.rel/24);days[d]=(days[d]||0)+1}
+    if(c.path==='rail'){k.rp.push(c.sail-c.gateIn);k.icd.push(c.icdOut-c.icdIn);k.ir.push(c.gateIn-c.icdOut)}
+    else{k.tp.push(c.sail-c.gateIn);if(c.path==='cfs')k.cfs.push(c.cfsOut-c.cfsIn);else{k.cpp.push(c.t.cpp);k.ct.push(c.gateIn-c.cppOut)}}
+    if(S.length<2&&((S.length===0&&c.path==='rail'&&c.rolled)||(S.length===1&&c.path==='direct')))S.push(c);
+  }
+  const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+  for(const p of Object.values(P))p.seg=p.seg.map(v=>p.n?v/p.n:0);
+  const sample=S.map(c=>({path:c.path,id:c.id,org:O[c.oi].k,com:C[c.ci].k,rel:c.rel,icdIn:c.icdIn,icdOut:c.icdOut,cfsIn:c.cfsIn,cfsOut:c.cfsOut,cppIn:c.cppIn,cppOut:c.cppOut,gateIn:c.gateIn,sail:c.sail,booked:c.booked.etd,rolled:!!c.rolled,leo:c.leo,fob:c.fob,svc:c.svc}));
+  const cpp=r.cppTrace.slice(o.measFrom*24,o.measTo*24);const hod=Array(24).fill(0);cpp.forEach((v,i)=>hod[i%24]+=v/(cpp.length/24));
+  return {n:B.length,days:o.measTo-o.measFrom,P,com,org:org.map(q=>({n:q.n,rn:q.rn,f2v:q.n?q.f2v/q.n/24:0})),rolled,short,f2v:f2v/B.length/24,exc:exc/B.length,fob,
+    railShare:P.rail.n/B.length,
+    kpi:{tp:av(k.tp),rp:av(k.rp),cfs:av(k.cfs),icd:av(k.icd),ir:av(k.ir),cpp:av(k.cpp),ct:av(k.ct)},
+    daily:days,cppMax:Math.max(...cpp),hod,cppAvg:av(cpp),icdTrace:r.icdTrace.slice(o.measFrom,o.measTo+1),sample};
+}
+if(typeof module!=='undefined')module.exports={pravahSim,pravahSummary,PRAVAH_ORIGINS,PRAVAH_COMMODITIES};
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SRC=$('simsrc').textContent;
+const LIB=new Function(SRC+';return {pravahSim,pravahSummary,PRAVAH_ORIGINS,PRAVAH_COMMODITIES}')();
+const ORG=LIB.PRAVAH_ORIGINS,COM=LIB.PRAVAH_COMMODITIES;
+const LDB={tp:75.4,rp:112.1,cfs:75.4,icd:122.1,ir:96.3,cpp:4.1,ct:2.7,cfsPort:4.1};
+
+// ---------- worker ----------
+let worker=null,jobs={},jid=0;
+try{
+  worker=new Worker(URL.createObjectURL(new Blob([SRC+'\nonmessage=e=>{postMessage({id:e.data.id,s:pravahSummary(pravahSim(e.data.opt))})}'],{type:'text/javascript'})));
+  worker.onmessage=e=>{const j=jobs[e.data.id];delete jobs[e.data.id];j&&j(e.data.s)};
+  worker.onerror=()=>{worker=null};
+}catch(e){worker=null}
+const run=opt=>new Promise(res=>{
+  if(worker){const id=++jid;jobs[id]=res;worker.postMessage({id,opt})}
+  else setTimeout(()=>res(LIB.pravahSummary(LIB.pravahSim(opt))),30);
+});
+
+// ---------- controls ----------
+const RANGES=['volMult','rakeSupply','roadMult','rmsShare'],TOG=['bunch','dropHook','rakePlan','gateSlots','preLEO','dpd'];
+const FIX=[['dropHook','Drop and Hook with RFID e-seals'],['rakePlan','Cut-off aware rake planning'],['gateSlots','Gate appointment slots'],['preLEO','Pre-arrival customs (LEO)'],['dpd','Push direct port delivery']];
+const fmtR={volMult:v=>(v>=1?'+':'')+Math.round((v-1)*100)+'%',rakeSupply:v=>Math.round(v*100)+'%',roadMult:v=>'+'+Math.round((v-1)*100)+'%',rmsShare:v=>Math.round(v*100)+'%'};
+const DEF={volMult:1,rakeSupply:1,roadMult:1,rmsShare:0.1,bunch:false,dropHook:false,rakePlan:false,gateSlots:false,preLEO:false,dpd:false};
+const PRESETS=[
+ ['Baseline June 2026',{}],
+ ['Peak season +15%',{volMult:1.15}],
+ ['Rake crunch',{rakeSupply:0.8}],
+ ['Vessel bunching',{bunch:true}],
+ ['Monsoon highway',{roadMult:1.4}],
+ ['Peak + fix package',{volMult:1.15,dropHook:true,rakePlan:true,gateSlots:true,preLEO:true}]];
+$('presets').innerHTML=PRESETS.map((p,i)=>`<button type="button" data-p="${i}" aria-pressed="${i===0}">${p[0]}</button>`).join('');
+const readOpt=()=>{const o={};RANGES.forEach(k=>o[k]=+$(k).value);TOG.forEach(k=>o[k]=$(k).checked);return o};
+const setOpt=o=>{const v=Object.assign({},DEF,o);RANGES.forEach(k=>$(k).value=v[k]);TOG.forEach(k=>$(k).checked=v[k]);outs()};
+const outs=()=>RANGES.forEach(k=>$('o_'+k).textContent=fmtR[k](+$(k).value));
+RANGES.forEach(k=>$(k).addEventListener('input',()=>{outs();press(-1)}));
+TOG.forEach(k=>$(k).addEventListener('change',()=>press(-1)));
+const press=i=>document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===i));
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.p;setOpt(PRESETS[i][1]);press(i);go()});
+$('ctrl').addEventListener('submit',e=>{e.preventDefault();go()});
+outs();
+
+// ---------- assumptions ----------
+const A={fob:COM.map(c=>c.fob),e:1.0,ets:1.0,carry:9,roll:250,det:40};
+const AF=[...COM.map((c,i)=>['fob'+i,`FOB per box, ${c.k} (USD)`,c.fob]),['e','Lost trade per day of delay, general goods (%)',1.0],['ets','Lost trade per day, time-sensitive goods (%)',1.0],['carry','Cost of waiting for forex (% a year)',9],['roll','Rollover charge per box (USD)',250],['det','Detention per box per extra day (USD)',40]];
+$('assume').innerHTML=AF.map(f=>`<label for="a_${f[0]}">${esc(f[1])}<input id="a_${f[0]}" type="number" inputmode="decimal" step="any" value="${f[2]}"></label>`).join('');
+$('assume').addEventListener('input',()=>{AF.forEach(f=>{const v=parseFloat($('a_'+f[0]).value);if(!isFinite(v))return;if(f[0].startsWith('fob'))A.fob[+f[0].slice(3)]=v;else A[f[0]]=v});if(cur)paintValue()});
+
+// ---------- economics ----------
+const econ=s=>{
+  const f=365/s.days;let fob=0,rf=0,rfd=0,lost=0;
+  s.com.forEach((m,i)=>{const r=A.fob[i]/COM[i].fob;fob+=m.fob*r;rf+=m.rfob*r;rfd+=m.rfobd*r;lost+=m.xfob*r*(COM[i].ts?A.ets:A.e)/100});
+  const rollDays=Object.values(s.P).reduce((a,p)=>a+p.n*p.seg[4]/24,0);
+  return{fob:fob*f,forex:rf*f,days:rf?rfd/rf:0,carry:rfd*f*A.carry/100/365,lost:lost*f,fric:(s.rolled*A.roll+rollDays*A.det)*f,wk:s.rolled/s.days*7,share:s.rolled/s.n};
+};
+const usd=v=>{const a=Math.abs(v);return (v<0?'-':'')+(a>=1e9?'$'+(a/1e9).toFixed(2)+' bn':a>=1e6?'$'+(a/1e6).toFixed(1)+' mn':'$'+Math.round(a/1e3)+' k')};
+const n0=v=>Math.round(v).toLocaleString('en-IN');
+const delta=(a,b,fmt,goodDown=true)=>{const d=b-a;if(Math.abs(d)<1e-9||Math.abs(d)/(Math.abs(a)||1)<0.005)return '<span class="d">Same as baseline</span>';const bad=goodDown?d>0:d<0;return `<span class="d ${bad?'up':'dn'}">${d>0?'+':''}${fmt(d)} vs baseline</span>`};
+
+// ---------- rendering ----------
+let base=null,cur=null,curOpt=DEF;
+const paintKpis=()=>{
+  const eb=econ(base),ec=econ(cur);
+  const K=[[cur.f2v.toFixed(1)+' days','Cargo ready to vessel sailing, average',delta(base.f2v,cur.f2v,d=>d.toFixed(2)+' d')],
+   [n0(ec.wk),'Boxes rolled to a later vessel, per week',delta(eb.wk,ec.wk,n0)],
+   [usd(ec.forex),'Exports on rolled boxes a year, so forex arrives later',delta(eb.forex,ec.forex,usd)],
+   [usd(ec.lost),'Exports at risk a year from delay above benchmark',delta(eb.lost,ec.lost,usd)]];
+  $('kpis').innerHTML=K.map(k=>`<div class="kpi"><div class="v">${k[0]}</div><div class="l">${k[1]}</div>${k[2].replace('class="d','class="d')}</div>`).join('');
+};
+const chg=(a,b)=>{const p=(b-a)/(a||1);return Math.abs(p)<0.05?'':p>0?'hot':'cool'};
+const chgTxt=(a,b,u='h')=>{const d=b-a;if(Math.abs(d)/(a||1)<0.02)return '';return `<div class="chg ${d>0?'up':'dn'}">${d>0?'+':''}${d.toFixed(1)} ${u} vs baseline</div>`};
+const paintFlow=()=>{
+  const b=base,c=cur,rr=(s,p)=>100*(s.P[p].rn||0)/s.P[p].n;
+  const st=(h,v,bv,ref,end)=>`<div class="st ${end?'end':''} ${chg(bv,v)}"><div class="h">${h}</div><div class="b"><div class="big">${end?v.toFixed(1)+'%':v.toFixed(1)+' h'}</div>${end?'<div class="ref">boxes rolled</div>':ref!=null?`<div class="ref">LDB: ${ref} h</div>`:'<div class="ref">no LDB metric</div>'}${chgTxt(bv,v,end?'pts':'h')}</div></div>`;
+  const A='<span class="arr" aria-hidden="true">→</span>';
+  const lanes=[
+   ['Truck via CFS ('+Math.round(100*c.P.cfs.n/c.n)+'% of boxes)',[st('First mile',c.P.cfs.seg[0],b.P.cfs.seg[0]),st('CFS dwell',c.kpi.cfs,b.kpi.cfs,LDB.cfs),st('CFS to port',c.P.cfs.seg[2],b.P.cfs.seg[2],LDB.cfsPort),st('Port dwell, truck',c.kpi.tp,b.kpi.tp,LDB.tp),st('Vessel',rr(c,'cfs'),rr(b,'cfs'),null,1)]],
+   ['Factory-stuffed truck via parking plaza ('+Math.round(100*c.P.direct.n/c.n)+'%)',[st('First mile and gate-window wait',c.P.direct.seg[0],b.P.direct.seg[0]),st('CPP wait',c.kpi.cpp,b.kpi.cpp,LDB.cpp),st('CPP to terminal',c.kpi.ct,b.kpi.ct,LDB.ct),st('Port dwell, truck',c.kpi.tp,b.kpi.tp,LDB.tp),st('Vessel',rr(c,'direct'),rr(b,'direct'),null,1)]],
+   ['Rail via ICD and WDFC ('+Math.round(100*c.P.rail.n/c.n)+'%)',[st('First mile',c.P.rail.seg[0],b.P.rail.seg[0]),st('ICD dwell',c.kpi.icd,b.kpi.icd,LDB.icd),st('ICD to port by rail',c.kpi.ir,b.kpi.ir,LDB.ir),st('Port dwell, train',c.kpi.rp,b.kpi.rp,LDB.rp),st('Vessel',rr(c,'rail'),rr(b,'rail'),null,1)]]];
+  $('flowBox').innerHTML=lanes.map(l=>`<div class="lane"><div class="pal">${l[0]}</div><div class="steps">${l[1].join(A)}</div></div>`).join('');
+};
+const SEGC=['#C9D6FC','#8FA9F8','#426EF5','#002060','var(--loss)'];
+const SEGN=['First mile and planned wait','CFS, ICD or plaza','Link to terminal','Port dwell','Rollover wait'];
+const paintJourney=()=>{
+  $('jleg').innerHTML=SEGN.map((n,i)=>`<span><i style="background:${SEGC[i]}"></i>${n}</span>`).join('');
+  const rows=[];[['cfs','Truck via CFS'],['direct','Factory-stuffed via CPP'],['rail','Rail via ICD']].forEach(([p,l])=>{rows.push([l+', baseline',base.P[p].seg]);rows.push([l+', scenario',cur.P[p].seg])});
+  const mx=Math.max(...rows.map(r=>r[1].reduce((a,b)=>a+b,0)));
+  $('jbars').innerHTML=rows.map(r=>{const tot=r[1].reduce((a,b)=>a+b,0);return `<div class="jrow"><div class="lab">${r[0]}</div><div class="bar" style="width:${100*tot/mx}%">${r[1].map((v,i)=>v>0.05?`<span style="flex:${v};background:${SEGC[i]}" data-tip="${SEGN[i]}: ${(v/24).toFixed(2)} days (${v.toFixed(1)} h)"></span>`:'').join('')}</div><div class="tot">${(tot/24).toFixed(1)} d</div></div>`}).join('');
+};
+const cols=(el,vals,bvals,lab)=>{const mx=Math.max(...vals,...bvals,1);el.innerHTML=vals.map((v,i)=>`<div data-tip="${lab(i)}: ${n0(v)} (baseline ${n0(bvals[i])})"><b style="height:${100*v/mx}%"></b><b class="base" style="bottom:${100*bvals[i]/mx}%"></b></div>`).join('')};
+const paintPulse=()=>{
+  const ds=[];for(let d=7;d<21;d++)ds.push(d);
+  cols($('cRoll'),ds.map(d=>cur.daily[d]||0),ds.map(d=>base.daily[d]||0),i=>'Released day '+ds[i]);
+  $('cRollAx').innerHTML=`<span>Day 7</span><span>Day 14</span><span>Day 20</span>`;
+  cols($('cCpp'),cur.hod,base.hod,i=>String(i).padStart(2,'0')+':00 trucks waiting');
+};
+const P=(lon,lat)=>[20+(lon-68)/13*560,20+(31.5-lat)/16*600];
+const COAST=[[68.6,23.6],[69.1,22.4],[70.1,21.0],[71.4,20.75],[72.6,21.2],[72.75,20.4],[72.85,19.6],[72.85,19.0],[73.0,18.2],[73.3,17.2],[73.6,16.2],[74.0,15.2],[74.3,14.4]];
+const WDFC=[[77.55,28.55],[76.6,28.2],[74.6,26.4],[72.43,24.17],[73.18,22.3],[72.85,21.1],[72.85,19.5],[72.95,18.95]];
+const RAMP=['#EEF2FE','#B3C5FB','#7d9bff','#426EF5','#2647E0','#002060'];
+const rc=p=>RAMP[p<1?0:p<3?1:p<6?2:p<10?3:p<16?4:5];
+const paintMap=()=>{
+  const pl=a=>a.map(x=>P(...x).map(v=>v.toFixed(1)).join(',')).join(' ');
+  const jn=P(72.95,18.95);
+  let g=`<polyline points="${pl(COAST)}" fill="none" stroke="var(--line)" stroke-width="3"/><text x="60" y="580" style="fill:var(--mute)">Arabian Sea</text>`;
+  g+=ORG.map(o=>{const p=P(o.x,o.y);return `<line x1="${p[0]}" y1="${p[1]}" x2="${jn[0]}" y2="${jn[1]}" stroke="var(--line)" stroke-width="1.5"/>`}).join('');
+  g+=`<polyline points="${pl(WDFC)}" fill="none" stroke="#426EF5" stroke-width="5" stroke-linejoin="round"/>`;
+  const lp=P(75.85,30.9),dp=P(77.55,28.55);g+=`<line x1="${lp[0]}" y1="${lp[1]}" x2="${dp[0]}" y2="${dp[1]}" stroke="#426EF5" stroke-width="3" stroke-dasharray="6 5"/>`;
+  const wt=P(73.4,24.9);g+=`<text x="${wt[0]}" y="${wt[1]}" style="fill:var(--deep);font-weight:700">WDFC</text>`;
+  g+=ORG.map((o,i)=>{const p=P(o.x,o.y),q=cur.org[i],pct=100*q.rn/(q.n||1),r=5+Math.sqrt(o.share)*28;return `<g data-tip="${esc(o.k)}: ${pct.toFixed(1)}% rolled, ${q.f2v.toFixed(1)} days to vessel"><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${rc(pct)}" stroke="var(--deep)" stroke-width="1.2"/></g>`}).join('');
+  const lab=[[0,10,-8],[1,10,-8],[2,-62,-12],[3,12,4],[4,12,4],[7,12,4],[9,12,4],[5,340,525,1],[6,330,440,1],[8,120,448,1],[10,120,472,1]];
+  g+=lab.map(([i,dx,dy,abs])=>{const p=P(ORG[i].x,ORG[i].y),nm=esc(ORG[i].k.split(' (')[0].split(',')[0]);if(!abs)return `<text x="${p[0]+dx}" y="${p[1]+dy}">${nm}</text>`;const right=dx>p[0];return `<line x1="${p[0]}" y1="${p[1]}" x2="${right?dx-4:dx+4}" y2="${dy-4}" stroke="var(--mute)" stroke-width="1"/><text x="${dx}" y="${dy}" text-anchor="${right?'start':'end'}">${nm}</text>`}).join('');
+  g+=`<rect x="${jn[0]-9}" y="${jn[1]-9}" width="18" height="18" rx="3" fill="#002060" stroke="var(--bg)" stroke-width="2"/><line x1="${jn[0]}" y1="${jn[1]}" x2="124" y2="${jn[1]+20}" stroke="var(--mute)" stroke-width="1"/><text x="120" y="${jn[1]+24}" text-anchor="end" style="font-weight:700">JNPA</text>`;
+  g+=`<g transform="translate(380,520)"><text x="0" y="0" style="font-weight:700">Share of boxes rolled</text>${RAMP.map((c,i)=>`<rect x="${i*32}" y="10" width="30" height="14" rx="2" fill="${c}" stroke="var(--line)"/>`).join('')}<text x="0" y="42">0%</text><text x="150" y="42">16%+</text></g>`;
+  $('map').innerHTML=g;
+  $('orgTable').innerHTML=`<thead><tr><th>Cluster</th><th class="n">Export share</th><th class="n">By rail</th><th class="n">Days to vessel</th><th class="n">Rolled</th></tr></thead><tbody>${ORG.map((o,i)=>{const q=cur.org[i];return `<tr><td>${esc(o.k)}</td><td class="n">${Math.round(o.share*100)}%</td><td class="n">${Math.round(o.rail*100)}%</td><td class="n">${q.f2v.toFixed(1)}</td><td class="n">${(100*q.rn/(q.n||1)).toFixed(1)}%</td></tr>`}).join('')}</tbody>`;
+};
+const paintValue=()=>{
+  const eb=econ(base),ec=econ(cur);
+  const T=[['tb','Forex arriving later',usd(ec.forex),`FOB value of rolled boxes a year, delayed by an average of ${ec.days.toFixed(1)} days. Cost of waiting for that money: ${usd(ec.carry)} a year.`,delta(eb.forex,ec.forex,usd)],
+   ['tb l2','Exports at risk of loss',usd(ec.lost),`Applies the World Bank elasticity to days above a benchmark journey, on ${usd(ec.fob)} of yearly JNPA exports in this model. This is the part that widens the trade deficit.`,delta(eb.lost,ec.lost,usd)],
+   ['tb l3','Friction cost to exporters',usd(ec.fric),`Rollover charges and detention on ${n0(ec.wk)} rolled boxes a week. This is paid in India and in foreign currency to lines.`,delta(eb.fric,ec.fric,usd)]];
+  $('tdci').innerHTML=T.map(t=>`<div class="${t[0]}"><div class="k">${t[1]}</div><div class="v">${t[2]}</div><div class="s">${t[3]}</div><div class="s" style="margin-top:6px">${t[4]}</div></div>`).join('');
+  const f=365/cur.days;
+  $('comTable').innerHTML=`<thead><tr><th>Commodity</th><th class="n">Boxes a year</th><th class="n">Rolled</th><th class="n">Forex delayed a year</th><th class="n">Exports at risk a year</th></tr></thead><tbody>${cur.com.map((m,i)=>{const r=A.fob[i]/COM[i].fob;return `<tr><td>${esc(COM[i].k)}${COM[i].ts?' (time-sensitive)':''}</td><td class="n">${n0(m.n*f)}</td><td class="n">${(100*m.rn/(m.n||1)).toFixed(1)}%</td><td class="n">${usd(m.rfob*r*f)}</td><td class="n">${usd(m.xfob*r*f*(COM[i].ts?A.ets:A.e)/100)}</td></tr>`}).join('')}</tbody>`;
+};
+const paintResults=()=>{
+  const eb=econ(base),ec=econ(cur);
+  const R=[['Cargo ready to sailing (days)',null,base.f2v,cur.f2v,2],['Boxes rolled per week',null,eb.wk,ec.wk,0],['Share of boxes rolled (%)',null,100*eb.share,100*ec.share,1],['Short-shipped at quay per week',null,base.short/base.days*7,cur.short/cur.days*7,0],
+   ['Port dwell, truck (h)',LDB.tp,base.kpi.tp,cur.kpi.tp,1],['Port dwell, train (h)',LDB.rp,base.kpi.rp,cur.kpi.rp,1],['CFS dwell (h)',LDB.cfs,base.kpi.cfs,cur.kpi.cfs,1],['ICD dwell (h)',LDB.icd,base.kpi.icd,cur.kpi.icd,1],['ICD to port (h)',LDB.ir,base.kpi.ir,cur.kpi.ir,1],['CPP waiting (h)',LDB.cpp,base.kpi.cpp,cur.kpi.cpp,1],['CPP to terminal (h)',LDB.ct,base.kpi.ct,cur.kpi.ct,1],['Peak CPP queue (trucks)',null,base.cppMax,cur.cppMax,0],['Rail share of boxes (%)',18,100*base.railShare,100*cur.railShare,1]];
+  const fm=(v,d)=>v==null?'':d===0?n0(v):v.toFixed(d);
+  $('results').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Measure</th><th class="n">LDB Jun 2026</th><th class="n">Baseline twin</th><th class="n">Scenario</th><th class="n">Change</th></tr></thead><tbody>${R.map(r=>{const d=r[3]-r[2],rel=Math.abs(d)/(Math.abs(r[2])||1);return `<tr><td>${r[0]}</td><td class="n">${fm(r[1],1)}</td><td class="n">${fm(r[2],r[4])}</td><td class="n">${fm(r[3],r[4])}</td><td class="n" style="color:${rel<0.02?'inherit':d>0?'var(--loss)':'var(--good)'};font-weight:700">${rel<0.02?'·':(d>0?'+':'')+fm(d,r[4])}</td></tr>`}).join('')}</tbody></table></div><p class="src">The baseline twin is tuned to the LDB column. CPP waiting and ICD dwell run below LDB in this build. Change is scenario minus baseline: red is worse, green is better.</p>`;
+};
+const IST=new Date('2026-12-01T00:00:00+05:30').getTime();
+const ts=h=>{const d=new Date(IST+h*3600e3+5.5*3600e3);return d.toISOString().slice(0,16)+':00+05:30'};
+const paintFeed=()=>{
+  const ev=[];
+  cur.sample.forEach((c,k)=>{
+    const cn='PRVU'+String(1000000+c.id).slice(-7),sb=String(7000000+c.id*13%999999);
+    const base={containerNo:cn,iso:'45G1',commodity:c.com,origin:c.org,portCode:'INNSA1'};
+    const push=(sys,code,h,extra)=>ev.push(Object.assign({source:sys,eventCode:code,eventTime:ts(h)},base,extra||{}));
+    push('ICEGATE','SHIPPING_BILL_FILED',c.rel,{sbNo:sb,fobValueUSD:Math.round(c.fob)});
+    if(c.path==='rail'){
+      push('LDB','ICD_GATE_IN',c.icdIn,{location:'ICD, '+c.org});
+      push('ICEGATE','LET_EXPORT_ORDER',c.icdIn+c.leo,{sbNo:sb});
+      push('FOIS','RAKE_DEPARTED',c.icdOut,{rakeId:'RK'+(c.id%9000+1000),route:'WDFC'});
+      push('LDB','TERMINAL_GATE_IN',c.gateIn,{mode:'RAIL'});
+    }else{
+      push('ICEGATE','LET_EXPORT_ORDER',c.rel+c.leo,{sbNo:sb});
+      push('FASTAG','TOLL_READ',c.cppIn-3,{vehicleNo:'MH46XX####',plaza:'Toll plaza on JNPA approach'});
+      push('LDB','CPP_GATE_IN',c.cppIn,{location:'JNPA Central Parking Plaza'});
+      push('LDB','CPP_GATE_OUT',c.cppOut);
+      push('LDB','TERMINAL_GATE_IN',c.gateIn,{mode:'ROAD'});
+    }
+    if(c.rolled)push('PCS','CUTOFF_MISSED_ROLLED',c.booked-20,{bookedSailing:ts(c.booked)});
+    push('PCS','LOADED_ON_VESSEL',c.sail,{serviceNo:'SVC'+String(c.svc+1).padStart(2,'0')});
+  });
+  $('feed').textContent=JSON.stringify(ev,null,2);
+};
+const DS=[
+ ['Logistics Data Bank','https://ldb.co.in/ldb/containersearch','RFID container milestones; monthly JNPA dwell and transit reports','Calibrates every node time; event feed uses LDB milestones','Used now'],
+ ['ULIP','https://goulip.in/home','API gateway to LDB, FOIS, ICEGATE, PCS, FASTag, VAHAN, e-way bill','Shape of the event feed; live APIs replace synthetic events','Schema now, live next'],
+ ['ICEGATE 2.0 locations','https://www.icegate.gov.in/sites/default/files/2022-12/ICEGATE%202.0%20live%20locations%20B1234.pdf','234 customs locations: 110 ICDs, 57 seaports, 45 LCS, 22 air','Node master and join key for scale-out to other ports','Used now'],
+ ['Indian Ports Association','https://ipa.org.in/reports-statistics','Monthly major port traffic; daily vessel position and profile','Vessel schedule and bunching scenario','Shape now, daily feed next'],
+ ['IHMCL ETC reports','https://ihmcl.co.in/etc-transaction-reports/','Monthly FASTag volumes; toll plaza data for MLFF plazas','Highway stress scenario','Next build'],
+ ['GST statistics (e-way bill)','https://www.gst.gov.in/download/gststatistics','Yearly e-way bill data files, state-wise GST data','Seasonality for peak scenario; cluster weights','Next build'],
+ ['data.gov.in','https://www.data.gov.in/','Exports by commodity and port; open data APIs','FOB values per box (illustrative now)','Next build'],
+ ['PM GatiShakti UGI','https://ugi.pmgatishakti.gov.in/home/','Geospatial layers: roads, rail, ports, industrial nodes','Corridor atlas layers','Next build'],
+ ['Local Government Directory','https://lgdirectory.gov.in/','Official state, district and village codes','Join key across all sources','Used now'],
+ ['MoRTH reports','https://morth.gov.in/#/documents/reports','Road transport yearbook, highway statistics','Road transit speed assumptions','Used now'],
+ ['PMGSY GeoSadak','https://pmgsygeosadak.dord.gov.in/OpenData','Rural road network open data','First-mile reach for farm clusters such as Nashik','Next build'],
+ ['DFCCIL','https://dfccil.com/','Western DFC, now open from Dadri to JNPT','Rail corridor and rail run times','Used now'],
+ ['NHLML MMLPs','https://nhlml.org/multi-modal-logistics-park','Multimodal logistics parks','Future node scenarios','Next build'],
+ ['NICDC','https://nicdc.in/','DMIC nodes: Shendra Bidkin (AURIC), Dighi port area','AURIC cluster; future demand scenario','Used now'],
+ ['Operational SEZs','https://sezindia.gov.in/operational-sez','List of operational SEZs (PDF)','Export-heavy origin weights','Next build'],
+ ['DC-MSME MSE-CDP','https://www.dcmsme.gov.in/MSE-CDP-ongoing.pdf','MSME cluster development projects','Bhiwandi and Ichalkaranji textile clusters','Used now'],
+ ['Ministry of Textiles data','https://www.texmin.gov.in/documents/textile-data?page=1','Textile and apparel export data','Commodity mix for textiles','Next build'],
+ ['Shipping Ministry transport research','https://shipmin.gov.in/en/division/transport-research','Port statistics and capacity','Quay and terminal capacity','Next build'],
+ ['IWAI','https://iwai.gov.in/national-waterway','National waterways','Mode option when scaling to Kolkata, Haldia','Scale-out'],
+ ['AAI resources','https://aai.aero.in/en/corporate/resources','Air cargo traffic','Mode comparison for time-sensitive goods','Next build'],
+ ['DPIIT guidelines','https://www.dpiit.gov.in/documents/guidelines?page=1','Logistics policy, LEADS','Policy levers behind the fix list','Used now']];
+$('dsTable').innerHTML=`<thead><tr><th>Source</th><th>What it gives</th><th>Role in the twin</th><th>Build 1</th></tr></thead><tbody>${DS.map(d=>`<tr><td><a href="${d[1]}">${esc(d[0])}</a></td><td>${esc(d[2])}</td><td>${esc(d[3])}</td><td>${esc(d[4])}</td></tr>`).join('')}</tbody>`;
+$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('feed').textContent);$('copyBtn').textContent='Copied'}catch(e){$('copyBtn').textContent='Select the text to copy'}setTimeout(()=>$('copyBtn').textContent='Copy JSON',1800)});
+
+
+// ---------- live flow animation ----------
+const cv=$('liveCv'),cx=cv.getContext('2d'),HPS=16,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ST=['Cluster','CFS / ICD','Road / WDFC','Parking plaza','Terminal gate','Vessel','Forex home'];
+let LP=null,dots=[],paused=false,visible=true,acc=0,cnt=[0,0,0,0],last=0,W=0,Hh=250;
+$('liveSel').innerHTML=PRESETS.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join('')+'<option value="c">Custom (set in the studio)</option>';
+$('liveSel').addEventListener('change',e=>{const v=e.target.value;if(v==='c'){location.hash='studio';return}const i=+v;setOpt(PRESETS[i][1]);press(i);go()});
+$('livePause').addEventListener('click',()=>{paused=!paused;$('livePause').textContent=paused?'Play':'Pause'});
+const col=v=>{const s=document.createElement('span');s.style.color=v;document.body.appendChild(s);const c=getComputedStyle(s).color;s.remove();return c};
+let C={};const colors=()=>{C={ink:col('var(--ink)'),mute:col('var(--mute)'),line:col('var(--line)'),loss:col('var(--loss)'),road:'#426EF5',rail:col('var(--navy)'),bg:col('var(--panel)')}};
+const setLive=(s,name)=>{
+  const P={};let tot=0;for(const k of ['cfs','direct','rail']){const p=s.P[k],rp=(p.rn||0)/p.n;P[k]={w:p.n/s.n,seg:p.seg,rp,rh:rp?p.seg[4]/rp:0};}
+  const rate=14*s.n/base.n,bph=s.n/s.days/24;
+  LP={P,rate,bpd:bph*HPS/rate,fob:econ(s).fob/(s.n*365/s.days)};
+  cnt=[0,0,0,0];$('liveName').textContent=name;
+  $('liveScale').textContent=`Each dot is about ${n0(Math.round(LP.bpd/10)*10)} boxes. 1 second is about ${HPS} hours.`;
+};
+const xs=i=>36+i*(W-72)/6;
+const yc=()=>Hh*0.5;
+const mk=()=>{
+  const r=Math.random(),p=r<LP.P.cfs.w?'cfs':r<LP.P.cfs.w+LP.P.direct.w?'direct':'rail',q=LP.P[p],v=()=>0.6+0.8*Math.random();
+  const lane=p==='rail'?18:-18,L=[];
+  if(p==='direct'){L.push(['dw',0,q.seg[0]*0.75*v()],['mv',0,3,q.seg[0]*0.25*v(),lane],['dw',3,q.seg[1]*v()],['mv',3,4,q.seg[2]*v(),lane])}
+  else{L.push(['mv',0,1,q.seg[0]*v(),lane],['dw',1,q.seg[1]*v()],['mv',1,4,q.seg[2]*v(),lane])}
+  const roll=Math.random()<q.rp;
+  L.push(['yd',q.seg[3]*v()]);if(roll)L.push(['rl',q.rh*v()]);L.push(['mv',5,6,8,0]);
+  return{p,L,i:0,t:0,roll,jx:Math.random()*2-1,jy:Math.random()*2-1,j2:Math.random()};
+};
+const step=dt=>{
+  if(!LP)return;const h=dt*HPS;
+  acc+=dt*LP.rate;while(acc>=1){dots.push(mk());acc--}
+  for(const d of dots){d.t+=h;while(d.i<d.L.length&&d.t>=d.L[d.i][d.L[d.i][0]==='mv'?3:d.L[d.i][0]==='dw'?2:1]){d.t-=d.L[d.i][d.L[d.i][0]==='mv'?3:d.L[d.i][0]==='dw'?2:1];d.i++}
+    if(d.i>=d.L.length&&!d.done){d.done=1;const val=LP.bpd*LP.fob;if(d.roll){cnt[1]+=LP.bpd;cnt[3]+=val}else{cnt[0]+=LP.bpd;cnt[2]+=val}}}
+  dots=dots.filter(d=>!d.done);
+};
+const pos=d=>{
+  const L=d.L[d.i],y=yc();if(!L)return null;const k=L[0];
+  if(k==='dw')return[xs(L[1])+d.jx*14,y+d.jy*34,0];
+  if(k==='mv'){const f=Math.min(1,d.t/L[3]);return[xs(L[1])+(xs(L[2])-xs(L[1]))*f,y+L[4]+d.jy*4,0]}
+  if(k==='yd')return[xs(4)+18+d.j2*(xs(5)-xs(4)-36),y+d.jy*34,0];
+  return[xs(4)+18+d.j2*(xs(5)-xs(4)-36),y+62+d.jy*8,1];
+};
+const draw=()=>{
+  const r=devicePixelRatio||1;W=cv.clientWidth;if(cv.width!==Math.round(W*r)){cv.width=Math.round(W*r);cv.height=Math.round(Hh*r)}
+  cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,W,Hh);const y=yc();
+  cx.strokeStyle=C.line;cx.lineWidth=2;
+  cx.beginPath();cx.moveTo(xs(0),y-18);cx.lineTo(xs(4),y-18);cx.stroke();
+  cx.setLineDash([6,5]);cx.beginPath();cx.moveTo(xs(0),y+18);cx.lineTo(xs(4),y+18);cx.stroke();cx.setLineDash([]);
+  cx.beginPath();cx.moveTo(xs(4),y);cx.lineTo(xs(6),y);cx.stroke();
+  cx.strokeStyle=C.loss;cx.setLineDash([3,4]);cx.strokeRect(xs(4)+10,y+50,xs(5)-xs(4)-20,24);cx.setLineDash([]);
+  const q=Array(7).fill(0);let yard=0,rl=0;
+  for(const d of dots){const L=d.L[d.i];if(!L)continue;if(L[0]==='dw')q[L[1]]++;else if(L[0]==='yd')yard++;else if(L[0]==='rl')rl++}
+  cx.font='12px Helvetica,Arial,sans-serif';cx.textAlign='center';
+  ST.forEach((s,i)=>{const x=xs(i);cx.fillStyle=C.bg;cx.strokeStyle=i>=5?C.rail:C.road;cx.lineWidth=2;cx.beginPath();cx.arc(x,y,9,0,7);cx.fill();cx.stroke();
+    cx.fillStyle=C.ink;cx.fillText(W<560?String(i+1):s,x,Hh-10);
+    if(q[i]&&LP&&W>=560){cx.fillStyle=C.mute;cx.fillText('≈'+n0(Math.round(q[i]*LP.bpd/100)*100),x,22)}});
+  if(LP){const xm=(xs(4)+xs(5))/2;cx.fillStyle=C.mute;cx.fillText((W<560?'Yard ≈':'Port yard ≈')+n0(Math.round(yard*LP.bpd/100)*100),W<560?xs(4):xm,22);
+    cx.fillStyle=C.loss;cx.fillText(W<560?'Rolled':'Rolled, waiting ≈'+n0(Math.round(rl*LP.bpd/100)*100),xm,y+92)}
+  for(const d of dots){const p=pos(d);if(!p)continue;cx.fillStyle=p[2]?C.loss:d.p==='rail'?C.rail:C.road;cx.beginPath();cx.arc(p[0],p[1],p[2]?4.6:3.2,0,7);cx.fill()}
+};
+const stats=()=>{$('ls1').textContent=n0(cnt[0]);$('ls2').textContent=n0(cnt[1]);$('ls3').textContent=usd(cnt[2]);$('ls4').textContent=usd(cnt[3])};
+let sf=0;
+const loop=ts=>{const dt=Math.min(0.1,(ts-last)/1000||0);last=ts;if(!paused&&visible&&LP){step(dt);draw();if(++sf%10===0)stats()}requestAnimationFrame(loop)};
+new IntersectionObserver(e=>{visible=e[0].isIntersecting}).observe(cv);
+const warm=()=>{for(let i=0;i<400;i++)step(0.1);cnt=[0,0,0,0]};
+const startLive=(s,name)=>{colors();const first=!LP;setLive(s,name);if(first)warm();if(RM){for(let i=0;i<300;i++)step(0.1);draw();stats()}};
+if(!RM)requestAnimationFrame(loop);
+new ResizeObserver(()=>{if(LP)draw()}).observe(cv);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',colors);
+new MutationObserver(colors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+const scenName=()=>{const b=document.querySelector('#presets button[aria-pressed=true]');return b?b.textContent:'Custom scenario'};
+const paintAll=()=>{paintKpis();paintResults();paintFlow();paintJourney();paintPulse();paintMap();paintValue();paintFeed();startLive(cur,cur===base?'Baseline June 2026':scenName());const pi=[...document.querySelectorAll('#presets button')].findIndex(b=>b.getAttribute('aria-pressed')==='true');$('liveSel').value=pi<0?'c':String(pi)};
+const status=t=>$('status').textContent=t;
+let busy=false;
+const go=async()=>{
+  if(busy||!base)return;busy=true;$('runBtn').disabled=true;$('rankBtn').disabled=true;
+  curOpt=readOpt();status('Simulating about 1.7 lakh export containers…');
+  const t=performance.now();cur=await run(curOpt);
+  paintAll();status(`Simulated ${n0(cur.n)} measured boxes over ${cur.days} days in ${((performance.now()-t)/1000).toFixed(1)} s. Figures are model estimates.`);
+  busy=false;$('runBtn').disabled=false;$('rankBtn').disabled=false;
+};
+$('rankBtn').addEventListener('click',async()=>{
+  if(busy||!base)return;busy=true;$('rankBtn').disabled=true;$('runBtn').disabled=true;
+  const o=readOpt();FIX.forEach(f=>o[f[0]]=false);
+  const dis=[o.volMult!==1&&'volume '+fmtR.volMult(o.volMult),o.rakeSupply!==1&&'rakes '+fmtR.rakeSupply(o.rakeSupply),o.roadMult!==1&&'highway '+fmtR.roadMult(o.roadMult),o.rmsShare!==0.1&&'examination '+fmtR.rmsShare(o.rmsShare),o.bunch&&'vessel bunching'].filter(Boolean);
+  $('rankNote').textContent='Running 7 simulations…';
+  const ref=await run(o),er=econ(ref),rows=[];
+  for(let i=0;i<=FIX.length;i++){
+    const oo=Object.assign({},o);if(i<FIX.length)oo[FIX[i][0]]=true;else FIX.slice(0,4).forEach(f=>oo[f[0]]=true);
+    $('rankNote').textContent=`Running simulation ${i+2} of 7…`;
+    const s=await run(oo),e=econ(s);
+    rows.push({k:i<FIX.length?FIX[i][1]:'Package: first four fixes together',pkg:i===FIX.length,h:(ref.f2v-s.f2v)*24,wk:er.wk-e.wk,lost:er.lost-e.lost,tot:(er.lost-e.lost)+(er.carry-e.carry)+(er.fric-e.fric)});
+  }
+  const single=rows.filter(r=>!r.pkg).sort((a,b)=>b.tot-a.tot),pk=rows.find(r=>r.pkg),all=[...single,pk];
+  const mx=Math.max(...all.map(r=>Math.abs(r.tot)),1);
+  $('rankTable').innerHTML=`<thead><tr><th>Rank</th><th>Fix</th><th class="n">Hours saved per box</th><th class="n">Rollovers avoided a week</th><th class="n">Exports recovered a year</th><th class="n">Total gain a year</th><th style="width:22%">Gain</th></tr></thead><tbody>${all.map((r,i)=>`<tr${r.pkg?' style="background:var(--tint)"':''}><td>${r.pkg?'All':i+1}</td><td>${esc(r.k)}</td><td class="n">${r.h.toFixed(1)}</td><td class="n">${n0(r.wk)}</td><td class="n">${usd(r.lost)}</td><td class="n" style="font-weight:700">${usd(r.tot)}</td><td><div class="barc ${r.tot<0?'neg':''}" style="width:${100*Math.abs(r.tot)/mx}%"></div></td></tr>`).join('')}</tbody>`;
+  const top=single[0],neg=single.filter(r=>r.tot<0);
+  $('rankNote').textContent=`Under ${dis.length?dis.join(', '):'baseline conditions'}, the biggest single gain comes from ${top.k} (${usd(top.tot)} a year). Total gain adds exports recovered, the cost of waiting for forex, and friction cost.${neg.length?' '+neg.map(r=>r.k).join(', ')+' loses value on its own: more trucks reach the parking plaza than it can clear, so it needs Drop and Hook or gate slots alongside it.':''}`;
+  busy=false;$('rankBtn').disabled=false;$('runBtn').disabled=false;
+});
+
+// tooltips
+const tip=$('tip');
+document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}tip.textContent=t.dataset.tip;tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-270);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'});
+
+(async()=>{status('Building the calibrated baseline…');base=await run(DEF);cur=base;paintAll();status(`Baseline ready: ${n0(base.n)} measured boxes, calibrated to LDB June 2026. Pick a scenario.`)})();
+}
+
+</script>
+</body>
+</html>
